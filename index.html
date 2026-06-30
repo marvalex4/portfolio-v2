@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marvis Obanor — Data Analyst Ledger</title>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --slate: #1F2421; --slate-deep: #161A18; --bone: #EDE8DC; --bone-dim: #B8B2A3;
+    --ochre: #C8893A; --ochre-bright: #E0A158; --rule: rgba(237,232,220,0.14); --rule-bright: rgba(237,232,220,0.28);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--slate); color: var(--bone); font-family: 'IBM Plex Mono', monospace; line-height: 1.6;
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 32px 32px; background-attachment: fixed;
+  }
+  h1, h2, h3, .display { font-family: 'Spectral', serif; font-weight: 600; letter-spacing: -0.01em; }
+  ::selection { background: var(--ochre); color: var(--slate-deep); }
+  nav { position: fixed; top: 0; width: 100%; background: rgba(31,36,33,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); z-index: 100; }
+  .nav-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 2rem; }
+  .nav-mark { font-family: 'Spectral', serif; font-style: italic; font-size: 1.1rem; color: var(--bone); text-decoration: none; }
+  .nav-mark span { color: var(--ochre); font-style: normal; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { color: var(--bone-dim); text-decoration: none; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; position: relative; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--ochre); transition: width 0.2s; }
+  .nav-links a:hover { color: var(--bone); }
+  .nav-links a:hover::after { width: 100%; }
+  .hero { min-height: 100vh; display: flex; align-items: center; padding: 7rem 2rem 4rem; position: relative; }
+  .hero-inner { max-width: 1180px; margin: 0 auto; width: 100%; }
+  .hero-eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 2rem; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ochre-bright); }
+  .hero-eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--ochre); }
+  .hero h1 { font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1.08; max-width: 880px; margin-bottom: 1.75rem; }
+  .hero h1 em { font-style: italic; color: var(--ochre-bright); }
+  .hero-sub { font-family: 'IBM Plex Mono', monospace; font-size: 0.95rem; color: var(--bone-dim); max-width: 520px; margin-bottom: 2.75rem; line-height: 1.8; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 4.5rem; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 26px; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; transition: all 0.2s; font-family: 'IBM Plex Mono', monospace; cursor: pointer; border: 1px solid var(--bone); background: transparent; color: var(--bone); }
+  .btn-fill { background: var(--ochre); border-color: var(--ochre); color: var(--slate-deep); font-weight: 600; }
+  .btn-fill:hover { background: var(--ochre-bright); border-color: var(--ochre-bright); }
+  .btn:not(.btn-fill):hover { border-color: var(--ochre); color: var(--ochre-bright); }
+  .ledger-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule-bright); border-bottom: 1px solid var(--rule-bright); }
+  .ledger-cell { padding: 1.5rem 1.25rem; border-right: 1px solid var(--rule); }
+  .ledger-cell:last-child { border-right: none; }
+  .ledger-num { font-family: 'Spectral', serif; font-size: 2.1rem; font-weight: 600; color: var(--ochre-bright); line-height: 1; margin-bottom: 6px; }
+  .ledger-label { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone-dim); }
+  section { padding: 6rem 2rem; }
+  .section-inner { max-width: 1180px; margin: 0 auto; }
+  .section-tag { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ochre-bright); }
+  .section-tag::before { content: ''; width: 28px; height: 1px; background: var(--ochre); }
+  .section-head { font-size: clamp(1.7rem, 3.5vw, 2.5rem); margin-bottom: 1rem; max-width: 640px; }
+  .section-desc { color: var(--bone-dim); max-width: 540px; margin-bottom: 3.5rem; font-size: 0.9rem; line-height: 1.8; }
+  .about-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 4rem; }
+  .field-note { border-left: 2px solid var(--ochre); padding-left: 1.75rem; }
+  .field-note p { color: var(--bone-dim); margin-bottom: 1.25rem; font-size: 0.92rem; line-height: 1.85; }
+  .field-note strong { color: var(--bone); font-weight: 600; }
+  .specimen-card { background: var(--slate-deep); border: 1px solid var(--rule-bright); padding: 1.5rem; }
+  .specimen-row { display: flex; justify-content: space-between; align-items: baseline; padding: 0.85rem 0; border-bottom: 1px solid var(--rule); font-size: 0.85rem; }
+  .specimen-row:last-child { border-bottom: none; }
+  .specimen-key { color: var(--bone-dim); }
+  .specimen-val { color: var(--ochre-bright); font-weight: 500; }
+  .skills-section { background: var(--slate-deep); }
+  .skill-ledger { border-top: 1px solid var(--rule-bright); }
+  .skill-row { display: grid; grid-template-columns: 200px 1fr; border-bottom: 1px solid var(--rule); padding: 1.25rem 0; align-items: baseline; }
+  .skill-row-label { font-family: 'Spectral', serif; font-style: italic; color: var(--ochre-bright); font-size: 1rem; }
+  .skill-row-items { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-size: 0.85rem; color: var(--bone-dim); }
+  .skill-row-items span { color: var(--bone); }
+  .slider-wrap { position: relative; margin: 0 -2rem; overflow: hidden; }
+  .slider-track { display: flex; gap: 0; width: max-content; animation: slide 48s linear infinite; }
+  .slider-track:hover { animation-play-state: paused; }
+  @keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .exhibit { width: 92vw; max-width: 1000px; flex-shrink: 0; margin: 0 1rem; background: var(--slate-deep); border: 1px solid var(--rule-bright); position: relative; padding: 2.5rem; }
+  .exhibit::before { content: attr(data-spec); position: absolute; top: -1px; right: 2rem; background: var(--ochre); color: var(--slate-deep); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; padding: 6px 14px; }
+  .exhibit-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.75rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+  .exhibit-title { font-size: 1.5rem; color: var(--bone); max-width: 560px; }
+  .exhibit-meta { text-align: right; font-size: 0.72rem; color: var(--bone-dim); letter-spacing: 0.05em; }
+  .exhibit-dash { background: var(--slate); border: 1px solid var(--rule); padding: 1.25rem; margin-bottom: 1.5rem; }
+  .dash-kpis { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .dash-kpi { flex: 1; min-width: 100px; border: 1px solid var(--rule); padding: 0.6rem 0.85rem; }
+  .dash-kpi-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--bone-dim); margin-bottom: 4px; }
+  .dash-kpi-val { font-family: 'Spectral', serif; font-weight: 600; font-size: 1.15rem; color: var(--ochre-bright); }
+  .dash-kpi-val.bone { color: var(--bone); }
+  .dash-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .dash-chart { border: 1px solid var(--rule); padding: 0.75rem 0.9rem; }
+  .dash-chart-title { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--bone-dim); margin-bottom: 0.6rem; }
+  .hbar { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .hbar-label { font-size: 0.62rem; color: var(--bone-dim); width: 58px; flex-shrink: 0; }
+  .hbar-track { flex: 1; height: 5px; background: var(--rule); }
+  .hbar-fill { height: 100%; background: var(--ochre); }
+  .hbar-val { font-size: 0.62rem; color: var(--bone); width: 30px; }
+  .exhibit-desc { color: var(--bone-dim); font-size: 0.88rem; line-height: 1.8; margin-bottom: 1.5rem; }
+  .exhibit-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .exhibit-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+  .exhibit-tool { font-size: 0.7rem; padding: 4px 10px; border: 1px solid var(--rule-bright); color: var(--bone-dim); }
+  .exhibit-link { color: var(--ochre-bright); text-decoration: none; font-size: 0.8rem; letter-spacing: 0.04em; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .exhibit-link:hover { text-decoration: underline; }
+  .slider-hint { text-align: center; font-size: 0.7rem; color: var(--bone-dim); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2rem; }
+  .contact-section { background: var(--slate-deep); text-align: center; }
+  .contact-section .section-inner { max-width: 700px; }
+  .contact-section h2 { font-size: clamp(1.8rem, 4vw, 2.75rem); margin-bottom: 1.25rem; }
+  .contact-section p { color: var(--bone-dim); margin-bottom: 2.5rem; font-size: 0.92rem; line-height: 1.8; }
+  .contact-grid { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+  .contact-tile { border: 1px solid var(--rule-bright); padding: 1.5rem 2rem; text-decoration: none; color: var(--bone); min-width: 200px; transition: border-color 0.2s, transform 0.2s; }
+  .contact-tile:hover { border-color: var(--ochre); transform: translateY(-3px); }
+  .contact-tile-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ochre-bright); margin-bottom: 8px; }
+  .contact-tile-val { font-size: 0.85rem; }
+  footer { padding: 2.5rem 2rem; text-align: center; font-size: 0.72rem; color: var(--bone-dim); letter-spacing: 0.04em; border-top: 1px solid var(--rule); }
+  footer em { color: var(--ochre-bright); font-style: italic; }
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .ledger-strip { grid-template-columns: repeat(2, 1fr); }
+    .ledger-cell:nth-child(2) { border-right: none; }
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .skill-row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .exhibit { width: 90vw; padding: 1.75rem; }
+    .dash-charts { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#top" class="nav-mark">M. Obanor <span>// Field Ledger</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">Notes</a></li>
+      <li><a href="#skills">Instruments</a></li>
+      <li><a href="#projects">Exhibits</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Data Analyst — Field Ledger Vol. 01</div>
+    <h1>I read the data<br>so the decision<br><em>doesn't have to guess.</em></h1>
+    <p class="hero-sub">
+      Marvis Obanor. Nine logged projects spanning Python, SQL, machine learning and Power BI — each one a record of a question asked of a dataset, and what it answered back.
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn btn-fill">Open the Exhibits</a>
+      <a href="https://github.com/marvalex4" target="_blank" class="btn">GitHub Archive</a>
+    </div>
+  </div>
+</section>
+
+<div class="ledger-strip">
+  <div class="ledger-cell"><div class="ledger-num">09</div><div class="ledger-label">Logged Projects</div></div>
+  <div class="ledger-cell"><div class="ledger-num">86.6%</div><div class="ledger-label">Best Model Accuracy</div></div>
+  <div class="ledger-cell"><div class="ledger-num">04</div><div class="ledger-label">Dashboards Built</div></div>
+  <div class="ledger-cell"><div class="ledger-num">2014–17</div><div class="ledger-label">Data Span Covered</div></div>
+</div>
+
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div class="field-note">
+        <p class="section-tag" style="margin-bottom:1.5rem;">Field Notes</p>
+        <p>I started this practice with no formal record — just raw data and a question to answer. Every project here is a logged entry: a hypothesis, a method, a finding.</p>
+        <p>The range is deliberate. <strong>Banking churn, HR attrition, retail performance, customer segmentation</strong> — different domains, same discipline: clean the data, ask the right question, let the numbers argue their case.</p>
+        <p>I work across the full stack of analysis — Python for exploration and modelling, SQL for structured querying, Power BI for the story a stakeholder actually needs to see.</p>
+      </div>
+      <div class="specimen-card">
+        <div class="specimen-row"><span class="specimen-key">Specialization</span><span class="specimen-val">Applied Analytics</span></div>
+        <div class="specimen-row"><span class="specimen-key">Primary Tools</span><span class="specimen-val">Python, SQL, Power BI</span></div>
+        <div class="specimen-row"><span class="specimen-key">Strongest Model</span><span class="specimen-val">Random Forest</span></div>
+        <div class="specimen-row"><span class="specimen-key">Industries Logged</span><span class="specimen-val">Banking, HR, Retail</span></div>
+        <div class="specimen-row"><span class="specimen-key">Status</span><span class="specimen-val">Open to Roles</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills" class="skills-section">
+  <div class="section-inner">
+    <p class="section-tag">Instruments</p>
+    <h2 class="section-head">What's in the kit</h2>
+    <p class="section-desc">The tools logged into every entry in this ledger, organized by how they get used.</p>
+    <div class="skill-ledger">
+      <div class="skill-row"><div class="skill-row-label">Languages</div><div class="skill-row-items"><span>Python</span><span>SQL</span><span>DAX</span></div></div>
+      <div class="skill-row"><div class="skill-row-label">Python Stack</div><div class="skill-row-items"><span>Pandas</span><span>NumPy</span><span>Matplotlib</span><span>Seaborn</span><span>Scikit-learn</span></div></div>
+      <div class="skill-row"><div class="skill-row-label">Modeling</div><div class="skill-row-items"><span>Random Forest</span><span>Logistic Regression</span><span>Linear Regression</span><span>K-Means</span></div></div>
+      <div class="skill-row"><div class="skill-row-label">BI & Query</div><div class="skill-row-items"><span>Power BI</span><span>SQLite</span><span>DBeaver</span><span>Window Functions</span></div></div>
+      <div class="skill-row"><div class="skill-row-label">Practice</div><div class="skill-row-items"><span>EDA</span><span>Data Cleaning</span><span>Feature Engineering</span><span>Version Control</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-inner">
+    <p class="section-tag">Exhibits</p>
+    <h2 class="section-head">Nine entries, logged in order</h2>
+    <p class="section-desc">Drag your eye along — the ledger scrolls itself. Hover to pause on any entry.</p>
+  </div>
+
+  <div class="slider-wrap">
+    <div class="slider-track">
+
+      <div class="exhibit" data-spec="Capstone">
+        <div class="exhibit-header"><div class="exhibit-title">Bank Customer Churn Analysis</div><div class="exhibit-meta">Entry No. 01<br>Python + Power BI</div></div>
+        <div class="exhibit-dash">
+          <div class="dash-kpis">
+            <div class="dash-kpi"><div class="dash-kpi-label">Customers</div><div class="dash-kpi-val bone">10,000</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Churn Rate</div><div class="dash-kpi-val">20.4%</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Model Acc.</div><div class="dash-kpi-val">86.6%</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">AUC Score</div><div class="dash-kpi-val">0.858</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart"><div class="dash-chart-title">Churn Rate by Country</div>
+              <div class="hbar"><span class="hbar-label">Germany</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">32%</span></div>
+              <div class="hbar"><span class="hbar-label">Spain</span><div class="hbar-track"><div class="hbar-fill" style="width:52%"></div></div><span class="hbar-val">17%</span></div>
+              <div class="hbar"><span class="hbar-label">France</span><div class="hbar-track"><div class="hbar-fill" style="width:50%"></div></div><span class="hbar-val">16%</span></div>
+            </div>
+            <div class="dash-chart"><div class="dash-chart-title">Top Risk Factors (RF)</div>
+              <div class="hbar"><span class="hbar-label">Age</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">.22</span></div>
+              <div class="hbar"><span class="hbar-label">Balance</span><div class="hbar-track"><div class="hbar-fill" style="width:72%"></div></div><span class="hbar-val">.16</span></div>
+              <div class="hbar"><span class="hbar-label">Salary</span><div class="hbar-track"><div class="hbar-fill" style="width:54%"></div></div><span class="hbar-val">.12</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="exhibit-desc">End-to-end capstone joining Python EDA with a Random Forest churn model and a four-page Power BI dashboard across 10,000 bank customers. Age and account balance surfaced as the strongest churn predictors — the model correctly calls 9 in 10 customers.</p>
+        <div class="exhibit-footer"><div class="exhibit-tools"><span class="exhibit-tool">Python</span><span class="exhibit-tool">Random Forest</span><span class="exhibit-tool">Power BI</span></div><a href="https://github.com/marvalex4/bank-churn-analysis" target="_blank" class="exhibit-link">View Repository →</a></div>
+      </div>
+
+      <div class="exhibit" data-spec="Power BI">
+        <div class="exhibit-header"><div class="exhibit-title">HR Analytics Dashboard</div><div class="exhibit-meta">Entry No. 02<br>Power BI</div></div>
+        <div class="exhibit-dash">
+          <div class="dash-kpis">
+            <div class="dash-kpi"><div class="dash-kpi-label">Employees</div><div class="dash-kpi-val bone">1,470</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Attrition</div><div class="dash-kpi-val">16.12%</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Avg Income</div><div class="dash-kpi-val">$6,503</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Left Total</div><div class="dash-kpi-val bone">237</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart"><div class="dash-chart-title">Attrition by Department</div>
+              <div class="hbar"><span class="hbar-label">Sales</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">21%</span></div>
+              <div class="hbar"><span class="hbar-label">HR</span><div class="hbar-track"><div class="hbar-fill" style="width:72%"></div></div><span class="hbar-val">19%</span></div>
+              <div class="hbar"><span class="hbar-label">R&D</span><div class="hbar-track"><div class="hbar-fill" style="width:51%"></div></div><span class="hbar-val">14%</span></div>
+            </div>
+            <div class="dash-chart"><div class="dash-chart-title">Attrition by Age Group</div>
+              <div class="hbar"><span class="hbar-label">Under 25</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">39%</span></div>
+              <div class="hbar"><span class="hbar-label">26-35</span><div class="hbar-track"><div class="hbar-fill" style="width:52%"></div></div><span class="hbar-val">20%</span></div>
+              <div class="hbar"><span class="hbar-label">36-45</span><div class="hbar-track"><div class="hbar-fill" style="width:27%"></div></div><span class="hbar-val">11%</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="exhibit-desc">Four-page interactive dashboard analyzing IBM HR data across 1,470 employees. Sales Representatives logged the highest attrition at 39.8%, with employees under 25 leaving at nearly double the company average.</p>
+        <div class="exhibit-footer"><div class="exhibit-tools"><span class="exhibit-tool">Power BI</span><span class="exhibit-tool">DAX</span></div><a href="https://github.com/marvalex4/hr-analytics-powerbi" target="_blank" class="exhibit-link">View Repository →</a></div>
+      </div>
+
+      <div class="exhibit" data-spec="SQL">
+        <div class="exhibit-header"><div class="exhibit-title">Superstore Sales Analysis</div><div class="exhibit-meta">Entry No. 03<br>SQL — SQLite</div></div>
+        <div class="exhibit-dash">
+          <div class="dash-kpis">
+            <div class="dash-kpi"><div class="dash-kpi-label">Total Sales</div><div class="dash-kpi-val bone">$142.4K</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Margin</div><div class="dash-kpi-val">11.87%</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Orders</div><div class="dash-kpi-val bone">120</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Tables</div><div class="dash-kpi-val bone">04</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart"><div class="dash-chart-title">Sales by Category</div>
+              <div class="hbar"><span class="hbar-label">Tech</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">$109K</span></div>
+              <div class="hbar"><span class="hbar-label">Furniture</span><div class="hbar-track"><div class="hbar-fill" style="width:28%"></div></div><span class="hbar-val">$31K</span></div>
+              <div class="hbar"><span class="hbar-label">Office</span><div class="hbar-track"><div class="hbar-fill" style="width:2%"></div></div><span class="hbar-val">$3K</span></div>
+            </div>
+            <div class="dash-chart"><div class="dash-chart-title">Sales by Region</div>
+              <div class="hbar"><span class="hbar-label">West</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">$51K</span></div>
+              <div class="hbar"><span class="hbar-label">South</span><div class="hbar-track"><div class="hbar-fill" style="width:90%"></div></div><span class="hbar-val">$47K</span></div>
+              <div class="hbar"><span class="hbar-label">East</span><div class="hbar-track"><div class="hbar-fill" style="width:33%"></div></div><span class="hbar-val">$17K</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="exhibit-desc">Four-table star schema queried with JOINs, window functions and aggregate business logic. Found Furniture sales volume masking a net loss caused by 20%+ discounting — the kind of finding that only shows up when you query, not just visualize.</p>
+        <div class="exhibit-footer"><div class="exhibit-tools"><span class="exhibit-tool">SQL</span><span class="exhibit-tool">Window Functions</span><span class="exhibit-tool">DBeaver</span></div><a href="https://github.com/marvalex4/superstore-sql-analysis" target="_blank" class="exhibit-link">View Repository →</a></div>
+      </div>
+
+      <div class="exhibit" data-spec="ML">
+        <div class="exhibit-header"><div class="exhibit-title">House Price Prediction</div><div class="exhibit-meta">Entry No. 04<br>Python — Scikit-learn</div></div>
+        <div class="exhibit-dash">
+          <div class="dash-kpis">
+            <div class="dash-kpi"><div class="dash-kpi-label">R² Score</div><div class="dash-kpi-val">0.797</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Model</div><div class="dash-kpi-val bone">Linear Reg.</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Dataset</div><div class="dash-kpi-val bone">Ames, IA</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Features</div><div class="dash-kpi-val bone">12</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart"><div class="dash-chart-title">Top Correlated Features</div>
+              <div class="hbar"><span class="hbar-label">OverallQual</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">.79</span></div>
+              <div class="hbar"><span class="hbar-label">GrLivArea</span><div class="hbar-track"><div class="hbar-fill" style="width:90%"></div></div><span class="hbar-val">.71</span></div>
+              <div class="hbar"><span class="hbar-label">GarageCars</span><div class="hbar-track"><div class="hbar-fill" style="width:78%"></div></div><span class="hbar-val">.64</span></div>
+            </div>
+            <div class="dash-chart"><div class="dash-chart-title">Model Performance</div>
+              <div class="hbar"><span class="hbar-label">R²</span><div class="hbar-track"><div class="hbar-fill" style="width:80%"></div></div><span class="hbar-val">.797</span></div>
+              <div class="hbar"><span class="hbar-label">RMSE</span><div class="hbar-track"><div class="hbar-fill" style="width:35%"></div></div><span class="hbar-val">low</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="exhibit-desc">Linear Regression model predicting residential sale prices on the Ames Housing dataset. Overall quality rating and above-ground living area carried the strongest correlation to final sale price.</p>
+        <div class="exhibit-footer"><div class="exhibit-tools"><span class="exhibit-tool">Python</span><span class="exhibit-tool">Scikit-learn</span></div><a href="https://github.com/marvalex4/house-price-analysis" target="_blank" class="exhibit-link">View Repository →</a></div>
+      </div>
+
+      <div class="exhibit" data-spec="ML">
+        <div class="exhibit-header"><div class="exhibit-title">Customer Segmentation</div><div class="exhibit-meta">Entry No. 05<br>Python — K-Means</div></div>
+        <div class="exhibit-dash">
+          <div class="dash-kpis">
+            <div class="dash-kpi"><div class="dash-kpi-label">Clusters</div><div class="dash-kpi-val bone">05</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Method</div><div class="dash-kpi-val bone">Elbow</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Features</div><div class="dash-kpi-val bone">Income / Score</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Algorithm</div><div class="dash-kpi-val bone">K-Means</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart"><div class="dash-chart-title">Cluster Distribution</div>
+              <div class="hbar"><span class="hbar-label">Cluster 1</span><div class="hbar-track"><div class="hbar-fill" style="width:84%"></div></div><span class="hbar-val">39</span></div>
+              <div class="hbar"><span class="hbar-label">Cluster 2</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">46</span></div>
+              <div class="hbar"><span class="hbar-label">Cluster 3</span><div class="hbar-track"><div class="hbar-fill" style="width:69%"></div></div><span class="hbar-val">32</span></div>
+            </div>
+            <div class="dash-chart"><div class="dash-chart-title">Segment Profile</div>
+              <div class="hbar"><span class="hbar-label">High Spend</span><div class="hbar-track"><div class="hbar-fill" style="width:90%"></div></div><span class="hbar-val">21%</span></div>
+              <div class="hbar"><span class="hbar-label">Budget</span><div class="hbar-track"><div class="hbar-fill" style="width:60%"></div></div><span class="hbar-val">38%</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="exhibit-desc">K-Means clustering identifying 5 distinct mall customer segments by annual income and spending score, with optimal cluster count determined through the Elbow Method rather than guessed.</p>
+        <div class="exhibit-footer"><div class="exhibit-tools"><span class="exhibit-tool">Python</span><span class="exhibit-tool">K-Means</span></div><a href="https://github.com/marvalex4/customer-segmentation" target="_blank" class="exhibit-link">View Repository →</a></div>
+      </div>
+
+      <div class="exhibit" data-spec="EDA">
+        <div class="exhibit-header"><div class="exhibit-title">HR Employee Attrition Analysis</div><div class="exhibit-meta">Entry No. 06<br>Python — EDA</div></div>
+        <div class="exhibit-dash">
+          <div class="dash-kpis">
+            <div class="dash-kpi"><div class="dash-kpi-label">Records</div><div class="dash-kpi-val bone">1,470</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Attrition</div><div class="dash-kpi-val">16.1%</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Variables</div><div class="dash-kpi-val bone">35</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Source</div><div class="dash-kpi-val bone">IBM HR</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart"><div class="dash-chart-title">Income vs Attrition</div>
+              <div class="hbar"><span class="hbar-label">Stayed</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">$6.8K</span></div>
+              <div class="hbar"><span class="hbar-label">Left</span><div class="hbar-track"><div class="hbar-fill" style="width:73%"></div></div><span class="hbar-val">$5.0K</span></div>
+            </div>
+            <div class="dash-chart"><div class="dash-chart-title">Overtime Correlation</div>
+              <div class="hbar"><span class="hbar-label">Overtime</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">31%</span></div>
+              <div class="hbar"><span class="hbar-label">Standard</span><div class="hbar-track"><div class="hbar-fill" style="width:35%"></div></div><span class="hbar-val">10%</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="exhibit-desc">Exploratory pass on IBM HR data preceding the Power BI build — identifying that overtime status correlates more strongly with attrition than department or job role alone.</p>
+        <div class="exhibit-footer"><div class="exhibit-tools"><span class="exhibit-tool">Python</span><span class="exhibit-tool">Pandas</span><span class="exhibit-tool">Seaborn</span></div><a href="https://github.com/marvalex4/hr-attrition-eda" target="_blank" class="exhibit-link">View Repository →</a></div>
+      </div>
+
+      <div class="exhibit" data-spec="Capstone">
+        <div class="exhibit-header"><div class="exhibit-title">Bank Customer Churn Analysis</div><div class="exhibit-meta">Entry No. 01<br>Python + Power BI</div></div>
+        <div class="exhibit-dash">
+          <div class="dash-kpis">
+            <div class="dash-kpi"><div class="dash-kpi-label">Customers</div><div class="dash-kpi-val bone">10,000</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Churn Rate</div><div class="dash-kpi-val">20.4%</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Model Acc.</div><div class="dash-kpi-val">86.6%</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">AUC Score</div><div class="dash-kpi-val">0.858</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart"><div class="dash-chart-title">Churn Rate by Country</div>
+              <div class="hbar"><span class="hbar-label">Germany</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">32%</span></div>
+              <div class="hbar"><span class="hbar-label">Spain</span><div class="hbar-track"><div class="hbar-fill" style="width:52%"></div></div><span class="hbar-val">17%</span></div>
+              <div class="hbar"><span class="hbar-label">France</span><div class="hbar-track"><div class="hbar-fill" style="width:50%"></div></div><span class="hbar-val">16%</span></div>
+            </div>
+            <div class="dash-chart"><div class="dash-chart-title">Top Risk Factors (RF)</div>
+              <div class="hbar"><span class="hbar-label">Age</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">.22</span></div>
+              <div class="hbar"><span class="hbar-label">Balance</span><div class="hbar-track"><div class="hbar-fill" style="width:72%"></div></div><span class="hbar-val">.16</span></div>
+              <div class="hbar"><span class="hbar-label">Salary</span><div class="hbar-track"><div class="hbar-fill" style="width:54%"></div></div><span class="hbar-val">.12</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="exhibit-desc">End-to-end capstone joining Python EDA with a Random Forest churn model and a four-page Power BI dashboard across 10,000 bank customers. Age and account balance surfaced as the strongest churn predictors — the model correctly calls 9 in 10 customers.</p>
+        <div class="exhibit-footer"><div class="exhibit-tools"><span class="exhibit-tool">Python</span><span class="exhibit-tool">Random Forest</span><span class="exhibit-tool">Power BI</span></div><a href="https://github.com/marvalex4/bank-churn-analysis" target="_blank" class="exhibit-link">View Repository →</a></div>
+      </div>
+
+      <div class="exhibit" data-spec="Power BI">
+        <div class="exhibit-header"><div class="exhibit-title">HR Analytics Dashboard</div><div class="exhibit-meta">Entry No. 02<br>Power BI</div></div>
+        <div class="exhibit-dash">
+          <div class="dash-kpis">
+            <div class="dash-kpi"><div class="dash-kpi-label">Employees</div><div class="dash-kpi-val bone">1,470</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Attrition</div><div class="dash-kpi-val">16.12%</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Avg Income</div><div class="dash-kpi-val">$6,503</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Left Total</div><div class="dash-kpi-val bone">237</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart"><div class="dash-chart-title">Attrition by Department</div>
+              <div class="hbar"><span class="hbar-label">Sales</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">21%</span></div>
+              <div class="hbar"><span class="hbar-label">HR</span><div class="hbar-track"><div class="hbar-fill" style="width:72%"></div></div><span class="hbar-val">19%</span></div>
+              <div class="hbar"><span class="hbar-label">R&D</span><div class="hbar-track"><div class="hbar-fill" style="width:51%"></div></div><span class="hbar-val">14%</span></div>
+            </div>
+            <div class="dash-chart"><div class="dash-chart-title">Attrition by Age Group</div>
+              <div class="hbar"><span class="hbar-label">Under 25</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">39%</span></div>
+              <div class="hbar"><span class="hbar-label">26-35</span><div class="hbar-track"><div class="hbar-fill" style="width:52%"></div></div><span class="hbar-val">20%</span></div>
+              <div class="hbar"><span class="hbar-label">36-45</span><div class="hbar-track"><div class="hbar-fill" style="width:27%"></div></div><span class="hbar-val">11%</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="exhibit-desc">Four-page interactive dashboard analyzing IBM HR data across 1,470 employees. Sales Representatives logged the highest attrition at 39.8%, with employees under 25 leaving at nearly double the company average.</p>
+        <div class="exhibit-footer"><div class="exhibit-tools"><span class="exhibit-tool">Power BI</span><span class="exhibit-tool">DAX</span></div><a href="https://github.com/marvalex4/hr-analytics-powerbi" target="_blank" class="exhibit-link">View Repository →</a></div>
+      </div>
+
+      <div class="exhibit" data-spec="SQL">
+        <div class="exhibit-header"><div class="exhibit-title">Superstore Sales Analysis</div><div class="exhibit-meta">Entry No. 03<br>SQL — SQLite</div></div>
+        <div class="exhibit-dash">
+          <div class="dash-kpis">
+            <div class="dash-kpi"><div class="dash-kpi-label">Total Sales</div><div class="dash-kpi-val bone">$142.4K</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Margin</div><div class="dash-kpi-val">11.87%</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Orders</div><div class="dash-kpi-val bone">120</div></div>
+            <div class="dash-kpi"><div class="dash-kpi-label">Tables</div><div class="dash-kpi-val bone">04</div></div>
+          </div>
+          <div class="dash-charts">
+            <div class="dash-chart"><div class="dash-chart-title">Sales by Category</div>
+              <div class="hbar"><span class="hbar-label">Tech</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">$109K</span></div>
+              <div class="hbar"><span class="hbar-label">Furniture</span><div class="hbar-track"><div class="hbar-fill" style="width:28%"></div></div><span class="hbar-val">$31K</span></div>
+              <div class="hbar"><span class="hbar-label">Office</span><div class="hbar-track"><div class="hbar-fill" style="width:2%"></div></div><span class="hbar-val">$3K</span></div>
+            </div>
+            <div class="dash-chart"><div class="dash-chart-title">Sales by Region</div>
+              <div class="hbar"><span class="hbar-label">West</span><div class="hbar-track"><div class="hbar-fill" style="width:100%"></div></div><span class="hbar-val">$51K</span></div>
+              <div class="hbar"><span class="hbar-label">South</span><div class="hbar-track"><div class="hbar-fill" style="width:90%"></div></div><span class="hbar-val">$47K</span></div>
+              <div class="hbar"><span class="hbar-label">East</span><div class="hbar-track"><div class="hbar-fill" style="width:33%"></div></div><span class="hbar-val">$17K</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="exhibit-desc">Four-table star schema queried with JOINs, window functions and aggregate business logic. Found Furniture sales volume masking a net loss caused by 20%+ discounting — the kind of finding that only shows up when you query, not just visualize.</p>
+        <div class="exhibit-footer"><div class="exhibit-tools"><span class="exhibit-tool">SQL</span><span class="exhibit-tool">Window Functions</span><span class="exhibit-tool">DBeaver</span></div><a href="https://github.com/marvalex4/superstore-sql-analysis" target="_blank" class="exhibit-link">View Repository →</a></div>
+      </div>
+
+    </div>
+  </div>
+
+  <p class="slider-hint">— hover any entry to pause the ledger —</p>
+</section>
+
+<section id="contact" class="contact-section">
+  <div class="section-inner">
+    <p class="section-tag" style="justify-content:center;">Close the Ledger</p>
+    <h2>Open to the next entry</h2>
+    <p>Actively looking for data analyst roles where the work is reading real signal out of real noise. Reach out — I reply quickly.</p>
+    <div class="contact-grid">
+      <a href="https://github.com/marvalex4" target="_blank" class="contact-tile"><div class="contact-tile-label">GitHub</div><div class="contact-tile-val">marvalex4</div></a>
+      <a href="https://www.linkedin.com/in/marvis-alex-5b059a382" target="_blank" class="contact-tile"><div class="contact-tile-label">LinkedIn</div><div class="contact-tile-val">marvis-alex</div></a>
+      <a href="mailto:marvisobanor4@gmail.com" class="contact-tile"><div class="contact-tile-label">Email</div><div class="contact-tile-val">marvisobanor4@gmail.com</div></a>
+    </div>
+  </div>
+</section>
+
+<footer>Ledger maintained by <em>Marvis Obanor</em> — last entry 2026</footer>
+
+</body>
+</html>
